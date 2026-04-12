@@ -12,10 +12,7 @@ static void on_signal(void) { running = 0; }
 int main(int argc, char *argv[])
 {
 	skele_video_config_t video_cfg;
-	uint64_t last, now, elapsed;
-
-	(void)argc;
-	(void)argv;
+	uint64_t last, now, elapsed, accum = 0;
 
 	skele_clock_init(on_signal);
 
@@ -58,10 +55,12 @@ int main(int argc, char *argv[])
 
 		now = skele_time_ns();
 		elapsed = now - last;
+		accum += elapsed;
+		last = now;
 
-		if (elapsed >= skele_tick_ns) {
-			game_tick();
-			last = now;
+		while (accum >= skele_tick_ns) {
+			skele_tick();
+			accum -= skele_tick_ns;
 		}
 
 		skele_video_present();
